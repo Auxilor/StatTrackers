@@ -6,7 +6,6 @@ import com.willfp.stattrackers.display.StatTrackersDisplay
 import com.willfp.stattrackers.stats.StatTargets
 import com.willfp.stattrackers.stats.StatTrackersGUI
 import com.willfp.stattrackers.stats.Stats
-import com.willfp.stattrackers.util.DiscoverRecipeListener
 import org.bukkit.event.Listener
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
@@ -43,7 +42,6 @@ class StatTrackersPlugin : EcoPlugin() {
 
     override fun loadListeners(): List<Listener> {
         return listOf(
-            DiscoverRecipeListener,
             StatTrackersGUI
         )
     }
