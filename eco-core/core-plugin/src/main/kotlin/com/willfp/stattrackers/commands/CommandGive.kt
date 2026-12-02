@@ -18,7 +18,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
         val receiver = Bukkit.getPlayer(receiverName) ?: fail("invalid-player")
         val stat = Stats[statId] ?: fail("invalid-stat")
 
-        receiver.runOwned {
+        receiver.runOwned(plugin) {
             DropQueue(receiver)
                 .addItem(stat.tracker)
                 .giveDirectly()

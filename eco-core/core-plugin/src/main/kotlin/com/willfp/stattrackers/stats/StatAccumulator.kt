@@ -1,5 +1,6 @@
 package com.willfp.stattrackers.stats
 
+import com.willfp.stattrackers.plugin
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.entity.runOwned
@@ -9,7 +10,7 @@ class StatAccumulator(
     private val stat: Stat
 ) : Accumulator {
     override fun accept(player: Player, count: Double) {
-        player.runOwned {
+        player.runOwned(plugin) {
             val items = mutableListOf<ItemStack>()
 
             for (target in stat.targets) {

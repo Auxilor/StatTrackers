@@ -20,7 +20,7 @@ internal fun CommandContext<CommandSender>.changeTrackedStat(
 ) {
     val (player, remaining) = resolveTarget()
 
-    player.runOwned {
+    player.runOwned(plugin) {
         val item = player.inventory.itemInMainHand
         val stat = remaining.getOrNull(0)?.let { Stats[it] }
         val amount = remaining.getOrNull(1)?.toDoubleOrNull()

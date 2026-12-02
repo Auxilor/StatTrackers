@@ -13,7 +13,7 @@ internal fun CommandBuilder<CommandSender>.statsCommand() = subcommand(
     executes {
         val (player, _) = resolveTarget()
 
-        player.runOwned {
+        player.runOwned(plugin) {
             val item = player.inventory.itemInMainHand
             val tracked = item.trackedStats
 
