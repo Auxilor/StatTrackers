@@ -9,7 +9,7 @@ import org.bukkit.event.inventory.ClickType
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.inventory.ItemStack
-import wiki.ecohub.game.drop.DropQueue
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.item.fast
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
@@ -66,10 +66,7 @@ object StatTrackersGUI : Listener {
         val session = openSessions.remove(player.uniqueId)
 
         if (session == null || !session.matches(player)) {
-            DropQueue(player)
-                .addItems(captive.filter { it.itemMeta?.statTracker !in (session?.stats ?: emptySet()) })
-                .giveDirectly()
-                .push()
+            player.giveOrDrop(captive.filter { it.itemMeta?.statTracker !in (session?.stats ?: emptySet()) })
             return
         }
 
@@ -111,10 +108,7 @@ object StatTrackersGUI : Listener {
             itemInHand.setStatValue(stat, value)
         }
 
-        DropQueue(player)
-            .addItems(toReturn)
-            .giveDirectly()
-            .push()
+        player.giveOrDrop(toReturn)
     }
 
     private fun ItemStack.withValue(value: Double): ItemStack {

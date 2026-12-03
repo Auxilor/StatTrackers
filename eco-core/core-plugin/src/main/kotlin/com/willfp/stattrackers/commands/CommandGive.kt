@@ -4,7 +4,7 @@ import com.willfp.stattrackers.stats.Stats
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
-import wiki.ecohub.game.drop.DropQueue
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.runOwned
 
 internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
@@ -19,10 +19,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
         val stat = Stats[statId] ?: fail("invalid-stat")
 
         receiver.runOwned(plugin) {
-            DropQueue(receiver)
-                .addItem(stat.tracker)
-                .giveDirectly()
-                .push()
+            receiver.giveOrDrop(stat.tracker)
 
             reply("give-success", "stat" to stat.name, "recipient" to receiver.name)
         }
