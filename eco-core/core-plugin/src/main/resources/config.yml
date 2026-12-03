@@ -4,7 +4,6 @@
 #
 
 gui:
-  rows: 1
   title: "Stats"
 
   mask: # The background material
