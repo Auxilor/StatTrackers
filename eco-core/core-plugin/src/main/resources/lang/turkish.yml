@@ -1,0 +1,42 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&d&lStatTrackers&r &8» &r"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %count% izleyici yüklendi."
+
+  invalid-stat: "&cBu adla eşleşen istatistik bulunamadı!"
+  needs-player: "&cBir oyuncu belirtmelisin"
+  invalid-player: "&cGeçersiz oyuncu!"
+  needs-stat: "&cBir istatistik belirtmelisin"
+  give-success: "%stat%&r, &a%recipient%&r adlı oyuncuya verildi"
+  item-cannot-have-trackers: "&cİzlenebilir bir eşya tutmalısın!"
+  cannot-apply: "&c%tracker% &cbu eşyaya uygulanamaz."
+  no-tracked-stats: "&cBu eşyada izlenen istatistik yok!"
+  stats-list-header: "&a%player%&r adlı oyuncunun eşyasındaki izlenen istatistikler:"
+  stats-list-entry: "&8 - &r%stat%&r: &a%value%"
+  needs-amount: "&cBir miktar belirtmelisin"
+  invalid-amount: "&cGeçersiz miktar!"
+  stat-not-tracked: "&cBu istatistik bu eşyada izlenmiyor!"
+  set-success: "&a%player%&r adlı oyuncunun eşyasında &a%stat%&r, &a%value%&r olarak ayarlandı"
+  add-success: "&a%player%&r adlı oyuncunun eşyasında &a%stat%&r değerine &a%amount%&r eklendi (yeni toplam: &a%new%&r)"
+  subtract-success: "&a%player%&r adlı oyuncunun eşyasında &a%stat%&r değerinden &a%amount%&r çıkarıldı (yeni toplam: &a%new%&r)"
+
+configs:
+  config:
+    gui:
+      title: "İstatistikler"
