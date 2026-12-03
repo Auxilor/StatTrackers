@@ -7,5 +7,19 @@ gui:
   rows: 1
   title: "Stats"
 
+  mask: # The background material
+    items:
+      - black_stained_glass_pane
+    pattern: # 1 for the first item, 2 for the second item, etc
+      - "000000000"
+
+  tracker-area: # The slots the held item's trackers are shown in
+    top-left:
+      row: 1
+      column: 1
+    bottom-right:
+      row: 1
+      column: 9
+
 discover-recipes: true
 display-at-top: false # If the stattrackers should be displayed at the top of lore rather than at the bottom
