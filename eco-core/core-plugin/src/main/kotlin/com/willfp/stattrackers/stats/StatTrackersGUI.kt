@@ -1,13 +1,6 @@
 package com.willfp.stattrackers.stats
 
-import com.willfp.eco.core.drops.DropQueue
-import com.willfp.eco.core.fast.fast
-import com.willfp.eco.core.gui.menu
-import com.willfp.eco.core.gui.menu.Menu
-import com.willfp.eco.core.gui.slot
 import com.willfp.stattrackers.plugin
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Material
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -16,12 +9,24 @@ import org.bukkit.event.inventory.ClickType
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryDragEvent
 import org.bukkit.inventory.ItemStack
-
-private const val SLOTS_PER_ROW = 9
+import wiki.ecohub.game.entity.player.giveOrDrop
+import wiki.ecohub.game.item.fast
+import wiki.ecohub.modules.menus.getGUIRows
+import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.menu.Menu
+import wiki.ecohub.modules.menus.setMask
+import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.slot.SlotArea
+import wiki.ecohub.modules.menus.slot.getSlotArea
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 object StatTrackersGUI : Listener {
     @Volatile
     private lateinit var gui: Menu
+
+    @Volatile
+    private var areaSize = 0
 
     private val openSessions = ConcurrentHashMap<UUID, HeldItemSession>()
 
@@ -34,16 +39,24 @@ object StatTrackersGUI : Listener {
     )
 
     internal fun update() {
-        val rows = plugin.configYml.getInt("gui.rows")
+        val config = plugin.configYml.getSubsection("gui")
+        val rows = config.getGUIRows()
+        val area = if (config.has("tracker-area")) config.getSlotArea("tracker-area") else SlotArea(1, 1, rows, 9)
+
+        areaSize = area.size
 
         gui = menu(rows) {
-            title = plugin.configYml.getFormattedString("gui.title")
+            setTitle(config.getFormattedString("title"))
 
-            for (row in 1..rows) {
-                for (column in (1..9)) {
+            setMask(config)
+
+            for (row in area.row until area.row + area.rows) {
+                for (column in area.column until area.column + area.columns) {
+                    val index = (row - area.row) * area.columns + (column - area.column)
+
                     setSlot(row, column, slot({ player, _ ->
                         val itemInHand = player.inventory.itemInMainHand
-                        val stat = itemInHand.statsToTrack.toList().getOrNull(((row - 1) * 9) + (column - 1))
+                        val stat = itemInHand.statsToTrack.toList().getOrNull(index)
                         stat?.run {
                             tracker.clone().withValue(itemInHand.getStatValue(this))
                         } ?: ItemStack(Material.AIR)
@@ -66,10 +79,7 @@ object StatTrackersGUI : Listener {
         val session = openSessions.remove(player.uniqueId)
 
         if (session == null || !session.matches(player)) {
-            DropQueue(player)
-                .addItems(captive.filter { it.itemMeta?.statTracker !in (session?.stats ?: emptySet()) })
-                .giveDirectly()
-                .push()
+            player.giveOrDrop(captive.filter { it.itemMeta?.statTracker !in (session?.stats ?: emptySet()) })
             return
         }
 
@@ -87,7 +97,7 @@ object StatTrackersGUI : Listener {
                 !stat.canPutOn(itemInHand) -> {
                     player.sendMessage(
                         plugin.langYml.getMessage("cannot-apply")
-                            .replace("%tracker%", trackerStack.fast().displayName)
+                            .replace("%tracker%", trackerStack.fast().getDisplayName())
                     )
                     toReturn.add(trackerStack)
                 }
@@ -111,10 +121,7 @@ object StatTrackersGUI : Listener {
             itemInHand.setStatValue(stat, value)
         }
 
-        DropQueue(player)
-            .addItems(toReturn)
-            .giveDirectly()
-            .push()
+        player.giveOrDrop(toReturn)
     }
 
     private fun ItemStack.withValue(value: Double): ItemStack {
@@ -142,7 +149,7 @@ object StatTrackersGUI : Listener {
             slot = player.inventory.heldItemSlot,
             type = itemInHand.type,
             stats = stats.toSet(),
-            hiddenStats = stats.drop(plugin.configYml.getInt("gui.rows") * SLOTS_PER_ROW).toSet(),
+            hiddenStats = stats.drop(areaSize).toSet(),
             shownValues = stats.associateWith { itemInHand.getStatValue(it) }
         )
 

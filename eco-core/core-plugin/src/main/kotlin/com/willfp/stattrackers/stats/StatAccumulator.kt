@@ -1,15 +1,16 @@
 package com.willfp.stattrackers.stats
 
-import com.willfp.libreforge.counters.Accumulator
-import com.willfp.stattrackers.runOwned
+import com.willfp.stattrackers.plugin
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.rules.counter.Accumulator
 
 class StatAccumulator(
     private val stat: Stat
 ) : Accumulator {
     override fun accept(player: Player, count: Double) {
-        player.runOwned {
+        player.runOwned(plugin) {
             val items = mutableListOf<ItemStack>()
 
             for (target in stat.targets) {

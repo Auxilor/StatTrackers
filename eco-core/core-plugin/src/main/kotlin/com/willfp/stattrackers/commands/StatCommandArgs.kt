@@ -1,12 +1,12 @@
 package com.willfp.stattrackers.commands
 
-import com.willfp.eco.core.Eco
 import com.willfp.stattrackers.stats.Stats
 import com.willfp.stattrackers.stats.getStatValue
 import com.willfp.stattrackers.stats.statsToTrack
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.isReachable
 
 object StatCommandArgs {
     val AMOUNT_COMPLETIONS = listOf("1", "5", "10", "25", "50", "100")
@@ -69,9 +69,8 @@ object StatCommandArgs {
 
         val result = resolveTarget(sender, committed.take(index))
 
-        val item = (result as? TargetResult.Success)?.player
-            ?.takeIf { Eco.get().isOwnedByCurrentRegion(it) }
-            ?.inventory?.itemInMainHand
+        val target = (result as? TargetResult.Success)?.player
+        val item = if (target != null && target.isReachable()) target.inventory.itemInMainHand else null
 
         if (remainingCount == 1) {
             val stat = Stats[committed[index]] ?: return emptyList()
