@@ -1,37 +1,34 @@
 package com.willfp.stattrackers.commands
 
-import com.willfp.stattrackers.StatTrackersPlugin
-import com.willfp.stattrackers.stats.StatTrackersGUI
-import com.willfp.stattrackers.stats.Stats
-import com.willfp.stattrackers.stats.canTrackStats
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.command
 import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
 /**
  * The GUI needs a player; the subcommands can also run from the console.
  */
-internal fun StatTrackersPlugin.statTrackersCommand() = command(
+internal fun EcoPlugin.statTrackersCommand(services: CommandServices) = command(
     name = "stattrackers",
     permission = "stattrackers.command.stattrackers"
 ) {
     reloadSubcommand(
         "stattrackers.command.reload",
-        "count" to { Stats.values().size }
+        "count" to { services.stats.all().size }
     )
-    giveCommand()
-    statsCommand()
-    setCommand()
-    addCommand()
-    subtractCommand()
+    giveCommand(services)
+    statsCommand(services)
+    setCommand(services)
+    addCommand(services)
+    subtractCommand(services)
 
     executes {
         val player = sender as? Player ?: fail("not-player")
 
-        if (!player.inventory.itemInMainHand.canTrackStats) {
+        if (!services.targets.canTrackStats(player.inventory.itemInMainHand)) {
             fail("item-cannot-have-trackers")
         }
 
-        StatTrackersGUI.open(player)
+        services.menu.open(player)
     }
 }

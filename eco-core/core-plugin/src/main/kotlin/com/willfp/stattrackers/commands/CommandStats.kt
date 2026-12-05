@@ -1,24 +1,22 @@
 package com.willfp.stattrackers.commands
 
-import com.willfp.stattrackers.stats.canTrackStats
-import com.willfp.stattrackers.stats.trackedStats
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.runOwned
 
-internal fun CommandBuilder<CommandSender>.statsCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.statsCommand(services: CommandServices) = subcommand(
     name = "stats",
     permission = "stattrackers.command.stats"
 ) {
     executes {
-        val (player, _) = resolveTarget()
+        val (player, _) = resolveTarget(services)
 
         player.runOwned(plugin) {
             val item = player.inventory.itemInMainHand
-            val tracked = item.trackedStats
+            val tracked = services.items.trackedStats(item)
 
             when {
-                !item.canTrackStats -> {
+                !services.targets.canTrackStats(item) -> {
                     reply("item-cannot-have-trackers")
                 }
 

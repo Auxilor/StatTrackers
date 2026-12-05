@@ -1,9 +1,6 @@
 package com.willfp.stattrackers.commands
 
-import com.willfp.stattrackers.stats.Stat
-import com.willfp.stattrackers.stats.Stats
-import com.willfp.stattrackers.stats.canTrackStats
-import com.willfp.stattrackers.stats.statsToTrack
+import com.willfp.stattrackers.stats.service.Stat
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -16,21 +13,22 @@ import wiki.ecohub.game.entity.runOwned
  * there may run off the command's thread.
  */
 internal fun CommandContext<CommandSender>.changeTrackedStat(
+    services: CommandServices,
     change: (player: Player, item: ItemStack, stat: Stat, amount: Double) -> Unit
 ) {
-    val (player, remaining) = resolveTarget()
+    val (player, remaining) = resolveTarget(services)
 
     player.runOwned(plugin) {
         val item = player.inventory.itemInMainHand
-        val stat = remaining.getOrNull(0)?.let { Stats[it] }
+        val stat = remaining.getOrNull(0)?.let { services.stats.find(it) }
         val amount = remaining.getOrNull(1)?.toDoubleOrNull()
 
         when {
-            !item.canTrackStats -> reply("item-cannot-have-trackers")
+            !services.targets.canTrackStats(item) -> reply("item-cannot-have-trackers")
             remaining.isEmpty() -> reply("needs-stat")
             remaining.size < 2 -> reply("needs-amount")
             stat == null -> reply("invalid-stat")
-            stat !in item.statsToTrack -> reply("stat-not-tracked")
+            stat !in services.items.statsToTrack(item) -> reply("stat-not-tracked")
             amount == null || !amount.isFinite() -> reply("invalid-amount")
             else -> change(player, item, stat, amount)
         }
@@ -40,8 +38,8 @@ internal fun CommandContext<CommandSender>.changeTrackedStat(
 /**
  * The target player and the arguments after them, or a failure with the lang key.
  */
-internal fun CommandContext<CommandSender>.resolveTarget(): Pair<Player, List<String>> =
-    when (val result = StatCommandArgs.resolveTarget(sender, args)) {
+internal fun CommandContext<CommandSender>.resolveTarget(services: CommandServices): Pair<Player, List<String>> =
+    when (val result = services.arguments.resolveTarget(sender, args)) {
         is StatCommandArgs.TargetResult.Failure -> fail(result.errorKey)
         is StatCommandArgs.TargetResult.Success -> result.player to result.remainingArgs
     }

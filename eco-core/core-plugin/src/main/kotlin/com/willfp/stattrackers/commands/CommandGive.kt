@@ -1,12 +1,11 @@
 package com.willfp.stattrackers.commands
 
-import com.willfp.stattrackers.stats.Stats
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.runOwned
 
-internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.giveCommand(services: CommandServices) = subcommand(
     name = "give",
     permission = "stattrackers.command.give"
 ) {
@@ -14,7 +13,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
         val receiver = player(0, "needs-player")
         val statId = argument(1, "needs-stat")
 
-        val stat = Stats[statId] ?: fail("invalid-stat")
+        val stat = services.stats.find(statId) ?: fail("invalid-stat")
 
         receiver.runOwned(plugin) {
             receiver.giveOrDrop(stat.tracker)
@@ -26,7 +25,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
     completes {
         when (args.size) {
             1 -> playerNames()
-            2 -> Stats.values().map { it.id }
+            2 -> services.stats.all().map { it.id }
             else -> emptyList()
         }
     }

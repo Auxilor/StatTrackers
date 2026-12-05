@@ -1,0 +1,27 @@
+package com.willfp.stattrackers.stats.service
+
+import com.willfp.stattrackers.api.stat.Stat as ApiStat
+import com.willfp.stattrackers.targets.service.StatTarget
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.rules.counter.Counter
+
+/** A stat loaded from `stats/<id>.yml`. */
+class Stat(
+    override val id: String,
+    override val name: String,
+    override val display: String,
+    override val targets: List<StatTarget>,
+    /** The tracker item `/stattrackers give` hands out and the menu shows. */
+    val tracker: ItemStack,
+    /** The `counters`, bound while the stat is loaded. */
+    val counters: List<Counter>
+) : ApiStat {
+    /** If one of the stat's targets has [itemStack]. */
+    fun canPutOn(itemStack: ItemStack): Boolean = targets.any { it.matches(itemStack) }
+
+    override fun equals(other: Any?): Boolean = other is Stat && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
+    override fun toString(): String = "Stat(id='$id')"
+}
