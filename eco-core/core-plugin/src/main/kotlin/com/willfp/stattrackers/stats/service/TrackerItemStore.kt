@@ -21,4 +21,11 @@ class TrackerItemStore(
     fun setTrackerValue(item: ItemStack, value: Double) {
         item.fast().persistentDataContainer.set(StatTrackerKeys.trackerValue, PersistentDataType.DOUBLE, value)
     }
+
+    /** A new tracker of [stat], carrying [value] unless it is 0. */
+    fun createTracker(stat: Stat, value: Double): ItemStack = stat.trackerItem.clone().also { tracker ->
+        if (value != 0.0) {
+            setTrackerValue(tracker, value)
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package com.willfp.stattrackers.trackers.service
 
+import com.willfp.stattrackers.api.event.StatTrackerApplyEvent
+import com.willfp.stattrackers.core.event.EventDispatcher
 import com.willfp.stattrackers.stats.service.Stat
 import com.willfp.stattrackers.stats.service.StatItemStore
 import com.willfp.stattrackers.stats.service.TrackerItemStore
@@ -14,7 +16,8 @@ import java.util.concurrent.ConcurrentHashMap
 class TrackerService(
     private val itemStore: StatItemStore,
     private val trackerStore: TrackerItemStore,
-    private val targets: TargetService
+    private val targets: TargetService,
+    private val events: EventDispatcher
 ) {
     private val sessions = ConcurrentHashMap<UUID, HeldItemSession>()
 
@@ -40,17 +43,13 @@ class TrackerService(
         val itemInHand = player.inventory.itemInMainHand
         val stat = itemStore.statsToTrack(itemInHand).getOrNull(index) ?: return ItemStack(Material.AIR)
 
-        return stat.tracker.clone().also { tracker ->
-            val value = itemStore.statValue(itemInHand, stat)
-            if (value != 0.0) {
-                trackerStore.setTrackerValue(tracker, value)
-            }
-        }
+        return trackerStore.createTracker(stat, itemStore.statValue(itemInHand, stat))
     }
 
     /**
      * Ends the session of [player]: puts the trackers in [captive] on the held item and works out
-     * what to give back. When the held item changed, gives back only trackers that were not on it.
+     * what to give back. Fires [StatTrackerApplyEvent] for each tracker that was not on the item.
+     * When the held item changed, gives back only trackers that were not on it.
      */
     fun close(player: Player, captive: List<ItemStack>): TrackerChanges {
         val session = sessions.remove(player.uniqueId)
@@ -63,10 +62,11 @@ class TrackerService(
             )
         }
 
-        return apply(session, player.inventory.itemInMainHand, captive)
+        return apply(session, player, captive)
     }
 
-    private fun apply(session: HeldItemSession, itemInHand: ItemStack, captive: List<ItemStack>): TrackerChanges {
+    private fun apply(session: HeldItemSession, player: Player, captive: List<ItemStack>): TrackerChanges {
+        val itemInHand = player.inventory.itemInMainHand
         val toApply = linkedSetOf<Stat>()
         val carriedValues = mutableMapOf<Stat, Double>()
         val returned = mutableListOf<ItemStack>()
@@ -82,6 +82,10 @@ class TrackerService(
 
                 !stat.canPutOn(itemInHand) -> {
                     rejected += tracker
+                    returned += tracker
+                }
+
+                stat !in session.stats && !events.dispatch(StatTrackerApplyEvent(player, itemInHand, stat)) -> {
                     returned += tracker
                 }
 

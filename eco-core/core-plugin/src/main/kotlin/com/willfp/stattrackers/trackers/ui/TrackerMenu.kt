@@ -1,5 +1,7 @@
 package com.willfp.stattrackers.trackers.ui
 
+import com.willfp.stattrackers.api.menu.StatTrackerMenusManager
+import com.willfp.stattrackers.targets.service.TargetService
 import com.willfp.stattrackers.trackers.service.TrackerService
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -19,13 +21,24 @@ private const val COLUMNS = 9
 /** The `/stattrackers` menu: the held item's trackers, to take off or put on. */
 class TrackerMenu(
     private val plugin: EcoPlugin,
-    private val trackers: TrackerService
-) {
+    private val trackers: TrackerService,
+    private val targets: TargetService
+) : StatTrackerMenusManager {
     @Volatile
     private var menu: Menu? = null
 
     @Volatile
     private var areaSize = 0
+
+    override fun openTrackerMenu(player: Player): Boolean {
+        val trackable = targets.canTrackStats(player.inventory.itemInMainHand)
+
+        if (trackable) {
+            open(player)
+        }
+
+        return trackable
+    }
 
     /** Opens the menu for the item [player] holds. */
     fun open(player: Player) {

@@ -32,7 +32,7 @@ class StatTrackersDisplay(
     private fun displayTracker(context: DisplayContext) {
         val itemStack = context.getItemStack()
         val stat = trackerStore.statOf(itemStack)
-        val trackerMeta = stat?.run { tracker.itemMeta }
+        val trackerMeta = stat?.run { trackerItem.itemMeta }
         val meta = itemStack.itemMeta
 
         if (stat == null || trackerMeta == null || meta == null) {
@@ -48,7 +48,7 @@ class StatTrackersDisplay(
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS)
         itemStack.itemMeta = meta
 
-        context.getLore().prepend(stat.tracker.fast().getLoreComponents().map { Display.stripDisplayMarker(it) })
+        context.getLore().prepend(stat.trackerItem.fast().getLoreComponents().map { Display.stripDisplayMarker(it) })
     }
 
     private fun displayTrackedItem(context: DisplayContext): Boolean {

@@ -25,10 +25,8 @@ internal fun EcoPlugin.statTrackersCommand(services: CommandServices) = command(
     executes {
         val player = sender as? Player ?: fail("not-player")
 
-        if (!services.targets.canTrackStats(player.inventory.itemInMainHand)) {
+        if (!services.menu.openTrackerMenu(player)) {
             fail("item-cannot-have-trackers")
         }
-
-        services.menu.open(player)
     }
 }

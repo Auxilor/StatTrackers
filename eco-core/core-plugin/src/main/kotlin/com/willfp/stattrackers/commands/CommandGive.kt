@@ -16,7 +16,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand(services: CommandServices
         val stat = services.stats.find(statId) ?: fail("invalid-stat")
 
         receiver.runOwned(plugin) {
-            receiver.giveOrDrop(stat.tracker)
+            receiver.giveOrDrop(stat.trackerItem)
 
             reply("give-success", "stat" to stat.name, "recipient" to receiver.name)
         }

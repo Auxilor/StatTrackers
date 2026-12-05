@@ -1,18 +1,25 @@
 package com.willfp.stattrackers
 
+import com.willfp.stattrackers.api.stat.StatTracker
+import com.willfp.stattrackers.api.stat.TrackerRecipe
+import com.willfp.stattrackers.core.event.EventDispatcher
 import com.willfp.stattrackers.core.registry.ConfigDrivenRegistry
 import com.willfp.stattrackers.stats.service.Stat
+import com.willfp.stattrackers.stats.service.StatRegistrations
 import com.willfp.stattrackers.stats.service.StatService
 import com.willfp.stattrackers.targets.service.StatTarget
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import org.bukkit.NamespacedKey
+import org.bukkit.event.Cancellable
+import org.bukkit.event.Event
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.platform.namespacedKeyOf
 import wiki.ecohub.core.platform.safeNamespacedKeyOf
 import wiki.ecohub.game.item.lookup.TestableItem
 import wiki.ecohub.rules.holder.slot.SlotType
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Lets `StatTrackerKeys` build keys without a running eco. */
 fun offlineKeys() {
@@ -44,8 +51,14 @@ fun stat(
     name = id.uppercase(),
     display = "&b$id: %value%",
     targets = targets,
-    tracker = tracker,
-    counters = emptyList()
+    tracker = StatTracker(
+        item = "compass",
+        name = "&e$id",
+        lore = emptyList(),
+        craftable = false,
+        recipe = TrackerRecipe(ingredients = emptyList(), permission = null, shapeless = false)
+    ),
+    registrations = StatRegistrations(trackerItem = tracker, counters = emptyList())
 )
 
 fun statServiceOf(vararg stats: Stat): StatService = StatService(
@@ -54,3 +67,18 @@ fun statServiceOf(vararg stats: Stat): StatService = StatService(
         every { find(any()) } answers { stats.firstOrNull { stat -> stat.id == firstArg<String?>() } }
     }
 )
+
+/** Records every event and cancels those [cancel] picks. */
+class RecordingEvents(private val cancel: (Event) -> Boolean = { false }) : EventDispatcher {
+    val fired = CopyOnWriteArrayList<Event>()
+
+    override fun dispatch(event: Event): Boolean {
+        fired += event
+
+        if (cancel(event) && event is Cancellable) {
+            event.isCancelled = true
+        }
+
+        return event !is Cancellable || !event.isCancelled
+    }
+}

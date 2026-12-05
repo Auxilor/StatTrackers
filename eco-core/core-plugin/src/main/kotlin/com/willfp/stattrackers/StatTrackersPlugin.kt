@@ -5,6 +5,7 @@ import com.willfp.stattrackers.commands.CommandServices
 import com.willfp.stattrackers.commands.statTrackersCommand
 import com.willfp.stattrackers.core.api.StatTrackersServices
 import com.willfp.stattrackers.core.error.LoadReport
+import com.willfp.stattrackers.core.event.BukkitEventDispatcher
 import com.willfp.stattrackers.core.registry.CategoryOptions
 import com.willfp.stattrackers.core.registry.ConfigDrivenRegistry
 import com.willfp.stattrackers.stats.integration.StatDisplaySettings
@@ -12,6 +13,7 @@ import com.willfp.stattrackers.stats.integration.StatLoader
 import com.willfp.stattrackers.stats.service.Stat
 import com.willfp.stattrackers.stats.service.StatCatalogueService
 import com.willfp.stattrackers.stats.service.StatItemStore
+import com.willfp.stattrackers.stats.service.StatItemsService
 import com.willfp.stattrackers.stats.service.StatService
 import com.willfp.stattrackers.stats.service.StatTrackingService
 import com.willfp.stattrackers.stats.service.TrackedStatCodec
@@ -20,6 +22,7 @@ import com.willfp.stattrackers.stats.ui.StatTrackersDisplay
 import com.willfp.stattrackers.targets.integration.TargetLoader
 import com.willfp.stattrackers.targets.integration.TargetsYml
 import com.willfp.stattrackers.targets.service.TargetService
+import com.willfp.stattrackers.trackers.service.TrackerItemsService
 import com.willfp.stattrackers.trackers.service.TrackerService
 import com.willfp.stattrackers.trackers.ui.HeldItemGuard
 import com.willfp.stattrackers.trackers.ui.TrackerMenu
@@ -51,16 +54,21 @@ class StatTrackersPlugin : EcoPlugin() {
     private val stats = StatService(statRegistry)
     private val itemStore = StatItemStore(TrackedStatCodec(stats))
     private val trackerStore = TrackerItemStore(stats)
-    private val tracking = StatTrackingService(itemStore)
-    private val trackers = TrackerService(itemStore, trackerStore, targets)
-    private val menu = TrackerMenu(this, trackers)
+    private val tracking = StatTrackingService(itemStore, BukkitEventDispatcher)
+    private val trackers = TrackerService(itemStore, trackerStore, targets, BukkitEventDispatcher)
+    private val menu = TrackerMenu(this, trackers, targets)
 
     override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(statRegistry)
 
     override fun handleEnable() {
         server.servicesManager.register(
             StatTrackersApi::class.java,
-            StatTrackersServices(stats = StatCatalogueService(stats, targets)),
+            StatTrackersServices(
+                stats = StatCatalogueService(stats, targets),
+                items = StatItemsService(stats, itemStore, targets, tracking),
+                trackers = TrackerItemsService(stats, itemStore, trackerStore, targets, BukkitEventDispatcher),
+                menus = menu
+            ),
             this,
             ServicePriority.Normal
         )

@@ -21,7 +21,7 @@ class StatTrackingTest {
         val store = StatItemStore(TrackedStatCodec(statServiceOf(kills)))
         store.setStatsToTrack(tracking, listOf(kills))
 
-        StatTrackingService(store).record(player, kills, 2.0)
+        StatTrackingService(store, RecordingEvents()).record(player, kills, 2.0)
 
         assertEquals(2.0, store.statValue(tracking, kills))
         assertEquals(0.0, store.statValue(untracked, kills))

@@ -29,7 +29,8 @@ class TrackerServiceTest {
     private val itemStore = StatItemStore(TrackedStatCodec(stats))
     private val trackerStore = TrackerItemStore(stats)
     private val targets = TargetService().apply { reload(listOf(swords)) }
-    private val service = TrackerService(itemStore, trackerStore, targets)
+    private val events = RecordingEvents()
+    private val service = TrackerService(itemStore, trackerStore, targets, events)
 
     private var held: ItemStack = sword
     private val player = mockk<Player> {

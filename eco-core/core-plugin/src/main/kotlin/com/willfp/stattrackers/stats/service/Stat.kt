@@ -1,6 +1,7 @@
 package com.willfp.stattrackers.stats.service
 
 import com.willfp.stattrackers.api.stat.Stat as ApiStat
+import com.willfp.stattrackers.api.stat.StatTracker
 import com.willfp.stattrackers.targets.service.StatTarget
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.rules.counter.Counter
@@ -11,11 +12,17 @@ class Stat(
     override val name: String,
     override val display: String,
     override val targets: List<StatTarget>,
+    override val tracker: StatTracker,
+    private val registrations: StatRegistrations
+) : ApiStat {
     /** The tracker item `/stattrackers give` hands out and the menu shows. */
-    val tracker: ItemStack,
+    val trackerItem: ItemStack
+        get() = registrations.trackerItem
+
     /** The `counters`, bound while the stat is loaded. */
     val counters: List<Counter>
-) : ApiStat {
+        get() = registrations.counters
+
     /** If one of the stat's targets has [itemStack]. */
     fun canPutOn(itemStack: ItemStack): Boolean = targets.any { it.matches(itemStack) }
 

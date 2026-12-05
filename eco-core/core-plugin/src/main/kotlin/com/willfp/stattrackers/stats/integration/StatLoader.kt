@@ -1,9 +1,12 @@
 package com.willfp.stattrackers.stats.integration
 
+import com.willfp.stattrackers.api.stat.StatTracker
+import com.willfp.stattrackers.api.stat.TrackerRecipe
 import com.willfp.stattrackers.core.error.LoadContext
 import com.willfp.stattrackers.core.persistence.StatTrackerKeys
 import com.willfp.stattrackers.core.registry.ConfigLoader
 import com.willfp.stattrackers.stats.service.Stat
+import com.willfp.stattrackers.stats.service.StatRegistrations
 import com.willfp.stattrackers.stats.service.StatTrackingService
 import com.willfp.stattrackers.stats.service.TrackerItemStore
 import com.willfp.stattrackers.targets.service.StatTarget
@@ -37,23 +40,26 @@ class StatLoader(
             name = config.getFormattedString("tracker.name"),
             display = config.getFormattedString("display"),
             targets = config.getStrings("applicable-to").mapNotNull { target(it, context) },
-            tracker = tracker(id, config, context),
-            counters = config.getSubsections("counters").mapNotNull {
-                Counters.compile(it, context.violationContext.with("counters"))
-            }
+            tracker = settings(config),
+            registrations = StatRegistrations(
+                trackerItem = trackerItem(id, config, context),
+                counters = config.getSubsections("counters").mapNotNull {
+                    Counters.compile(it, context.violationContext.with("counters"))
+                }
+            )
         )
 
-        CustomItem(StatTrackerKeys.trackerItem(id), { trackerStore().statOf(it) == stat }, stat.tracker).register()
+        CustomItem(StatTrackerKeys.trackerItem(id), { trackerStore().statOf(it) == stat }, stat.trackerItem).register()
 
-        val recipe = config.getStrings("tracker.recipe")
-        if (config.getBool("tracker.craftable") && recipe.isNotEmpty()) {
+        val recipe = stat.tracker.recipe
+        if (stat.tracker.craftable && recipe.ingredients.isNotEmpty()) {
             Recipes.createAndRegisterRecipe(
                 plugin,
                 id,
-                stat.tracker,
-                recipe,
-                config.getStringOrNull("tracker.recipe-permission"),
-                config.getBool("tracker.shapeless")
+                stat.trackerItem,
+                recipe.ingredients,
+                recipe.permission,
+                recipe.shapeless
             )
         }
 
@@ -77,8 +83,20 @@ class StatLoader(
     private fun target(id: String, context: LoadContext): StatTarget? =
         targets.find(id) ?: context.unknown(param = "applicable-to", value = id, known = targets.all().map { it.id })
 
+    private fun settings(config: Config): StatTracker = StatTracker(
+        item = config.getString("tracker.item"),
+        name = config.getString("tracker.name"),
+        lore = config.getStrings("tracker.lore"),
+        craftable = config.getBool("tracker.craftable"),
+        recipe = TrackerRecipe(
+            ingredients = config.getStrings("tracker.recipe"),
+            permission = config.getStringOrNull("tracker.recipe-permission"),
+            shapeless = config.getBool("tracker.shapeless")
+        )
+    )
+
     @Suppress("DEPRECATION")
-    private fun tracker(id: String, config: Config, context: LoadContext): ItemStack {
+    private fun trackerItem(id: String, config: Config, context: LoadContext): ItemStack {
         val lookup = config.getString("tracker.item")
         val item = Items.lookup(lookup).takeUnless { it is EmptyTestableItem }
             ?: MaterialTestableItem(Material.COMPASS).also {

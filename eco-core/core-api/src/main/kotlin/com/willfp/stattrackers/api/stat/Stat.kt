@@ -12,4 +12,7 @@ interface Stat {
 
     /** The `applicable-to` targets: the items the stat's tracker can be applied to. */
     val targets: List<StatTarget>
+
+    /** The `tracker` section: the item that adds the stat to items. */
+    val tracker: StatTracker
 }
