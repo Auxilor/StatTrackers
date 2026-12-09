@@ -21,7 +21,7 @@ import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.game.item.lookup.EmptyTestableItem
 import wiki.ecohub.game.item.lookup.MaterialTestableItem
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.rules.counter.Counters
 import wiki.ecohub.ui.display.Display
 

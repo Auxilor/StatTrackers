@@ -8,11 +8,11 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.item.fast
-import wiki.ecohub.modules.menus.getGUIRows
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.getGUIRows
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.menu.Menu
-import wiki.ecohub.modules.menus.setMask
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.setMask
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.SlotArea
 import wiki.ecohub.modules.menus.slot.getSlotArea
 
