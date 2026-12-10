@@ -2,6 +2,7 @@ package com.willfp.stattrackers.api.menu
 
 import org.bukkit.entity.Player
 
+/** Opens the tracker menu for players. */
 interface StatTrackerMenusManager {
     /**
      * The tracker menu for the item [player] holds, as `/stattrackers` opens.

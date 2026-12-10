@@ -15,6 +15,7 @@ interface StatTrackersManager {
     /** The value a tracker carries after being taken off an item, restored when it is put on again. */
     fun getTrackerValue(itemStack: ItemStack): Double
 
+    /** Sets the value a tracker carries, as [getTrackerValue] reads it. */
     fun setTrackerValue(itemStack: ItemStack, value: Double)
 
     /**

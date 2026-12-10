@@ -20,7 +20,14 @@ interface StatTrackersApi {
     /** Opening the tracker menu: `/stattrackers`. */
     val menus: StatTrackerMenusManager
 
+    /** Looks up the registered API. */
     companion object {
+        /**
+         * Gets the API from Bukkit's services manager.
+         *
+         * @return The API.
+         * @throws IllegalStateException When StatTrackers is not enabled.
+         */
         @JvmStatic
         fun get(): StatTrackersApi =
             Bukkit.getServicesManager().load(StatTrackersApi::class.java) ?: error("StatTrackers is not enabled")

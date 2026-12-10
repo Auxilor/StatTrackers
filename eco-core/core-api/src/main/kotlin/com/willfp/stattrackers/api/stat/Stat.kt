@@ -2,6 +2,7 @@ package com.willfp.stattrackers.api.stat
 
 /** A stat loaded from `stats/<id>.yml`. */
 interface Stat {
+    /** The ID, taken from the file name. */
     val id: String
 
     /** `tracker.name`, formatted: the stat's name in messages. */

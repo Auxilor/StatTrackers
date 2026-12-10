@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemStack
  */
 class StatTrackerApplyEvent(
     player: Player,
+    /** The item the tracker goes on. */
     val item: ItemStack,
     override val stat: Stat
 ) : PlayerEvent(player), Cancellable, StatEvent {
@@ -26,7 +27,9 @@ class StatTrackerApplyEvent(
 
     override fun getHandlers(): HandlerList = handlerList
 
+    /** Holds the handler list. */
     companion object {
+        /** The handlers listening for this event. */
         @JvmStatic
         val handlerList = HandlerList()
     }

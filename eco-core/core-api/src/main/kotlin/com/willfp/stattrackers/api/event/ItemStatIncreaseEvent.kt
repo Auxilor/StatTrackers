@@ -14,8 +14,10 @@ import org.bukkit.inventory.ItemStack
  */
 class ItemStatIncreaseEvent(
     player: Player,
+    /** The item gaining the stat. */
     val item: ItemStack,
     override val stat: Stat,
+    /** The amount to add. */
     var amount: Double
 ) : PlayerEvent(player), Cancellable, StatEvent {
     private var cancelled = false
@@ -28,7 +30,9 @@ class ItemStatIncreaseEvent(
 
     override fun getHandlers(): HandlerList = handlerList
 
+    /** Holds the handler list. */
     companion object {
+        /** The handlers listening for this event. */
         @JvmStatic
         val handlerList = HandlerList()
     }

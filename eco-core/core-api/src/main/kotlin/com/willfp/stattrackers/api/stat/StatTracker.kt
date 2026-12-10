@@ -10,5 +10,6 @@ data class StatTracker(
     val lore: List<String>,
     /** `tracker.craftable`: the tracker has a crafting recipe. */
     val craftable: Boolean,
+    /** `tracker.recipe`: the crafting recipe, used when [craftable] is true. */
     val recipe: TrackerRecipe
 )
