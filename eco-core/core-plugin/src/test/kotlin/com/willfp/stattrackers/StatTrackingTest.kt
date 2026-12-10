@@ -1,0 +1,29 @@
+package com.willfp.stattrackers
+
+import com.willfp.stattrackers.stats.service.StatItemStore
+import com.willfp.stattrackers.stats.service.StatTrackingService
+import com.willfp.stattrackers.stats.service.TrackedStatCodec
+import io.mockk.every
+import io.mockk.mockk
+import org.bukkit.entity.Player
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import wiki.ecohub.rules.holder.slot.SlotType
+
+class StatTrackingTest {
+    @Test
+    fun `counts reach tracked items`() {
+        val tracking = fakeItem()
+        val untracked = fakeItem()
+        val player = mockk<Player>()
+        val hand = mockk<SlotType> { every { getItems(player) } returns listOf(tracking, untracked, tracking) }
+        val kills = stat("kills", targets = listOf(target("sword", slot = hand), target("axe", slot = hand)))
+        val store = StatItemStore(TrackedStatCodec(statServiceOf(kills)))
+        store.setStatsToTrack(tracking, listOf(kills))
+
+        StatTrackingService(store, RecordingEvents()).record(player, kills, 2.0)
+
+        assertEquals(2.0, store.statValue(tracking, kills))
+        assertEquals(0.0, store.statValue(untracked, kills))
+    }
+}

@@ -11,9 +11,9 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-
 rootProject.name = "StatTrackers"
 
 // Core
 include(":eco-core")
+include(":eco-core:core-api")
 include(":eco-core:core-plugin")

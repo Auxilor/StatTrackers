@@ -1,0 +1,42 @@
+# Russian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&d&lStatTrackers&r &8» &r"
+  no-permission: "&cУ тебя нет прав на это!"
+  not-player: "&cЭту команду может выполнить только игрок"
+  invalid-command: "&cНеизвестная подкоманда!"
+  reloaded: "Перезагружено за %time%ms! Загружено трекеров: %count%."
+
+  invalid-stat: "&cСтатистика с таким названием не найдена!"
+  needs-player: "&cУкажи игрока"
+  invalid-player: "&cНеверный игрок!"
+  needs-stat: "&cУкажи статистику"
+  give-success: "%stat%&r выдан игроку &a%recipient%"
+  item-cannot-have-trackers: "&cВозьми в руку предмет, который можно отслеживать!"
+  cannot-apply: "&cНельзя применить %tracker% &cк этому предмету."
+  no-tracked-stats: "&cУ этого предмета нет отслеживаемой статистики!"
+  stats-list-header: "Отслеживаемая статистика на предмете &a%player%&r:"
+  stats-list-entry: "&8 - &r%stat%&r: &a%value%"
+  needs-amount: "&cУкажи количество"
+  invalid-amount: "&cНеверное количество!"
+  stat-not-tracked: "&cЭта статистика не отслеживается на этом предмете!"
+  set-success: "&a%stat%&r на предмете &a%player%&r установлено на &a%value%&r"
+  add-success: "&a%amount%&r добавлено к &a%stat%&r на предмете &a%player%&r (новый итог: &a%new%&r)"
+  subtract-success: "&a%amount%&r вычтено из &a%stat%&r на предмете &a%player%&r (новый итог: &a%new%&r)"
+
+configs:
+  config:
+    gui:
+      title: "Статистика"

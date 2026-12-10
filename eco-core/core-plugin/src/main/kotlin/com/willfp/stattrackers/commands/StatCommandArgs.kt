@@ -1,23 +1,27 @@
 package com.willfp.stattrackers.commands
 
-import com.willfp.eco.core.Eco
-import com.willfp.stattrackers.stats.Stats
-import com.willfp.stattrackers.stats.getStatValue
-import com.willfp.stattrackers.stats.statsToTrack
+import com.willfp.stattrackers.stats.service.StatItemStore
+import com.willfp.stattrackers.stats.service.StatService
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.isReachable
 
-object StatCommandArgs {
-    val AMOUNT_COMPLETIONS = listOf("1", "5", "10", "25", "50", "100")
+private val AMOUNT_COMPLETIONS = listOf("1", "5", "10", "25", "50", "100")
 
-    sealed class TargetResult {
+/** The optional leading `[player]` of the stat commands, and their completions. */
+class StatCommandArgs(
+    private val stats: StatService,
+    private val items: StatItemStore
+) {
+    sealed interface TargetResult {
         data class Success(
             val player: Player,
             val remainingArgs: List<String>
-        ) : TargetResult()
+        ) : TargetResult
 
-        data class Failure(val errorKey: String) : TargetResult()
+        data class Failure(val errorKey: String) : TargetResult
     }
 
     /**
@@ -28,22 +32,15 @@ object StatCommandArgs {
      * - Otherwise the target is [sender] (which must be a player).
      */
     fun resolveTarget(sender: CommandSender, args: List<String>): TargetResult {
-        var index = 0
-        var targetPlayer: Player? = null
+        val named = args.firstOrNull()?.takeIf { stats.find(it) == null }
 
-        if (index < args.size && Stats[args[index]] == null) {
-            targetPlayer = Bukkit.getPlayer(args[index]) ?: return TargetResult.Failure("invalid-player")
-            index++
+        return when {
+            named != null -> Bukkit.getPlayer(named)?.let { TargetResult.Success(it, args.drop(1)) }
+                ?: TargetResult.Failure("invalid-player")
+
+            sender is Player -> TargetResult.Success(sender, args)
+            else -> TargetResult.Failure("not-player")
         }
-
-        if (targetPlayer == null) {
-            if (sender !is Player) {
-                return TargetResult.Failure("not-player")
-            }
-            targetPlayer = sender
-        }
-
-        return TargetResult.Success(targetPlayer, args.drop(index))
     }
 
     /**
@@ -55,33 +52,30 @@ object StatCommandArgs {
      */
     fun tabCompleteTarget(sender: CommandSender, args: List<String>): List<String> {
         val committed = args.dropLast(1)
-
-        var index = 0
-        if (index < committed.size && Stats[committed[index]] == null) {
-            index++
-        }
-
+        val index = if (committed.isNotEmpty() && stats.find(committed.first()) == null) 1 else 0
         val remainingCount = committed.size - index
 
-        if (committed.isNotEmpty() && remainingCount > 1) {
-            return emptyList()
+        val target = (resolveTarget(sender, committed.take(index)) as? TargetResult.Success)?.player
+        val item = target?.takeIf { it.isReachable() }?.run { inventory.itemInMainHand }
+
+        return when {
+            committed.isNotEmpty() && remainingCount > 1 -> emptyList()
+            remainingCount == 1 -> amountCompletions(item, committed[index])
+            committed.isEmpty() -> Bukkit.getOnlinePlayers().map { it.name } + statIds(item)
+            else -> statIds(item)
         }
-
-        val result = resolveTarget(sender, committed.take(index))
-
-        val item = (result as? TargetResult.Success)?.player
-            ?.takeIf { Eco.get().isOwnedByCurrentRegion(it) }
-            ?.inventory?.itemInMainHand
-
-        if (remainingCount == 1) {
-            val stat = Stats[committed[index]] ?: return emptyList()
-            val current = item?.getStatValue(stat)
-
-            return if (current != null) listOf(current.toString()) + AMOUNT_COMPLETIONS else AMOUNT_COMPLETIONS
-        }
-
-        val statIds = item?.statsToTrack?.map { it.id } ?: Stats.values().map { it.id }
-
-        return if (committed.isEmpty()) Bukkit.getOnlinePlayers().map { it.name } + statIds else statIds
     }
+
+    private fun amountCompletions(item: ItemStack?, statId: String): List<String> {
+        val stat = stats.find(statId)
+
+        return when {
+            stat == null -> emptyList()
+            item == null -> AMOUNT_COMPLETIONS
+            else -> listOf(items.statValue(item, stat).toString()) + AMOUNT_COMPLETIONS
+        }
+    }
+
+    private fun statIds(item: ItemStack?): List<String> =
+        (item?.let { items.statsToTrack(it) } ?: stats.all()).map { it.id }
 }
