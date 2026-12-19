@@ -1,7 +1,0 @@
-package com.willfp.stattrackers.stats.service
-
-/** A stat's value on one item. */
-data class TrackedStat(
-    val stat: Stat,
-    val value: Double
-)
