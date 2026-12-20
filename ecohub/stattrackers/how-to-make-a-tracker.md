@@ -3,7 +3,7 @@ title: "How to Make a Stat Tracker"
 sidebar_position: 1
 ---
 
-A **stat tracker** is a craftable item that, once dropped onto a tool, weapon, or armor piece, counts a stat on it and shows the running total in the item's lore. Each tracker is one config file built from a **display**, a set of **counters**, and a **tracker item**. This page takes you from an empty file to a working, craftable tracker.
+A **stat tracker** is a craftable item that, once dropped onto a tool, weapon, or armor piece, counts a stat on it and shows the running total in the item's lore. Each tracker is one config file built from a **display**, a set of **counters**, and a **tracker item**. This page covers making one from scratch.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ A **stat tracker** is a craftable item that, once dropped onto a tool, weapon, o
 
 ## Naming and IDs
 
-The file name without `.yml` is the tracker's ID. That ID is what you pass to commands and use in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system).
+The file name without `.yml` is the tracker's ID. That ID is what you pass to commands. The tracker item is also in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) as `stattrackers:<id>`, e.g. `stattrackers:nether_ores_mined`.
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the tracker will not load.
@@ -40,8 +40,8 @@ Here is a complete tracker with every part in place:
 
 ```yaml
 # === Display: what the player sees ===
-display: "&bNether Ores Mined: %value%" # Lore line on the item; %value% is the running count
-applicable-to: # Item groups this tracker can attach to, defined in targets.yml
+display: "&bNether Ores Mined: %value%" # Lore line on the item; %value% is the running count.
+applicable-to: # Item groups this tracker can attach to, defined in targets.yml.
   - sword
   - bow
   - trident
@@ -49,29 +49,29 @@ applicable-to: # Item groups this tracker can attach to, defined in targets.yml
 
 # === Counters: what gets counted ===
 counters:
-  - trigger: mine_block # The event that adds to the count
-    value: 1 # Add a flat 1 per trigger; use 'multiplier' instead to scale the trigger's own value
+  - trigger: mine_block # The event that adds to the count.
+    value: 1 # Add a flat 1 per trigger. Use 'multiplier' instead to scale the trigger's own value.
     filters:
-      blocks: # Only count these blocks
+      blocks: # Only count these blocks.
         - nether_gold_ore
         - ancient_debris
         - nether_quartz_ore
     conditions:
-      - id: in_world # Only count while this condition holds
+      - id: in_world # Only count while this condition holds.
         args:
           world: world_nether
 
 # === Tracker item: the physical item ===
 tracker:
-  item: compass max_stack_size:1 # The base item; see the Item Lookup System for options
-  name: "&eTracker - Nether Ores Mined" # Display name of the tracker item
+  item: compass max_stack_size:1 # The base item. See the Item Lookup System for options.
+  name: "&eTracker - Nether Ores Mined" # Display name of the tracker item.
   lore:
     - "&8Drop this onto an item with /stattrackers"
     - "&8to display the nether ores mined"
-  craftable: true # Whether the tracker can be crafted
-  recipe-permission: stattrackers.craft.nether_ores_mined # Optional; permission needed to craft it
-  shapeless: false # Optional; whether the recipe is shapeless, default false
-  recipe: # The crafting grid, read top-left to bottom-right
+  craftable: true # Whether the tracker can be crafted.
+  recipe-permission: stattrackers.craft.nether_ores_mined # Optional. Permission needed to craft it.
+  shapeless: false # Optional. Whether the recipe is shapeless, default false.
+  recipe: # The crafting grid, read top-left to bottom-right.
     - iron_sword
     - iron_sword
     - iron_sword
@@ -88,8 +88,8 @@ tracker:
 The `display` line is the lore added to the item, and `applicable-to` controls which items the tracker can attach to.
 
 ```yaml
-display: "&bNether Ores Mined: %value%" # %value% is replaced with the current count
-applicable-to: # Item groups defined in targets.yml (sword, bow, armor, pickaxe, etc.)
+display: "&bNether Ores Mined: %value%" # %value% is replaced with the current count.
+applicable-to: # Item groups defined in targets.yml (sword, bow, armor, pickaxe, etc.).
   - sword
   - bow
   - trident
@@ -97,7 +97,7 @@ applicable-to: # Item groups defined in targets.yml (sword, bow, armor, pickaxe,
 ```
 
 :::info
-Item groups like `sword` and `armor` are defined in `targets.yml`, which also sets the slot each group is tracked in (hand, offhand, armor, or any). Edit that file to change what an existing group matches or to add your own.
+Item groups like `sword` and `armor` are defined in `targets.yml`, which also sets the slot each group is tracked in. Edit that file to change what an existing group matches or to add your own, see [Target groups](#target-groups). An `applicable-to` entry that matches no target group is ignored.
 :::
 
 ### Counters
@@ -106,17 +106,21 @@ A counter defines what stat is tracked: a `trigger` fires on an event, then `val
 
 ```yaml
 counters:
-  - trigger: mine_block # Event that fires the counter
-    value: 1 # Flat amount added per trigger; swap for 'multiplier' to scale the trigger's value
+  - trigger: mine_block # Event that fires the counter.
+    value: 1 # Flat amount added per trigger. Swap for 'multiplier' to scale the trigger's value.
     filters:
-      blocks: # Restrict to specific blocks
+      blocks: # Restrict to specific blocks.
         - nether_gold_ore
         - ancient_debris
     conditions:
-      - id: in_world # Only count while the condition is met
+      - id: in_world # Only count while the condition is met.
         args:
           world: world_nether
+    args: # Optional. Effect arguments such as chance or every, see Configuring an Effect.
+      chance: 50
 ```
+
+Use either `value` or `multiplier`, not both: a counter with both fails to load. Older configs may use `id` instead of `trigger`, which still works.
 
 :::danger Effects are their own system
 Triggers, filters, and conditions are a shared libreforge system used across every eco plugin, documented in full elsewhere.
@@ -131,15 +135,15 @@ The `tracker` block defines the physical item players drop onto their gear, plus
 
 ```yaml
 tracker:
-  item: compass max_stack_size:1 # Base item; see the Item Lookup System for options
-  name: "&eTracker - Nether Ores Mined" # Display name
+  item: compass max_stack_size:1 # Base item. See the Item Lookup System for options.
+  name: "&eTracker - Nether Ores Mined" # Display name.
   lore:
     - "&8Drop this onto an item with /stattrackers"
     - "&8to display the nether ores mined"
-  craftable: true # Whether it can be crafted
-  recipe-permission: stattrackers.craft.nether_ores_mined # Optional; permission to craft
-  shapeless: false # Optional; whether the recipe is shapeless, default false
-  recipe: # Crafting grid, read top-left to bottom-right
+  craftable: true # Whether it can be crafted.
+  recipe-permission: stattrackers.craft.nether_ores_mined # Optional. Permission to craft.
+  shapeless: false # Optional. Whether the recipe is shapeless, default false.
+  recipe: # Crafting grid, read top-left to bottom-right.
     - iron_sword
     - iron_sword
     - iron_sword
@@ -155,13 +159,28 @@ tracker:
 We support both shaped and shapeless recipes. See [Recipes](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes) for how to configure them.
 :::
 
+### Target groups
+
+`targets.yml`, in the plugin folder, defines the item groups that `applicable-to` uses. Each target has an `id`, a `slot` the tracker counts from, and a list of `items` in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) format.
+
+```yaml
+targets:
+  - id: pickaxe # The ID used in applicable-to.
+    slot: hand # The slot the item must be in for its tracker to count.
+    items: # The items in this group.
+      - "*wooden_pickaxe"
+      - "*diamond_pickaxe"
+```
+
+`slot` takes any libreforge slot type: `mainhand`, `hand`, `hands`, `offhand`, `armor`, `helmet`, `chestplate`, `leggings`, `boots`, `any`, a slot number, or several separated by commas. A target with an invalid slot is skipped.
+
 ## Internal placeholders
 
 These placeholders are available inside this config:
 
 | Placeholder | What it returns |
 | --- | --- |
-| `%value%` | The current tracked count, used in the `display` line. |
+| `%value%` | The current tracked count, used in the `display` line. Decimals are trimmed, e.g. `12.5` or `3`. |
 
 :::tip Troubleshooting
 - **Tracker won't load?** Check the file name is lowercase letters, numbers, and underscores only, then run `/stattrackers reload`.
@@ -176,6 +195,5 @@ These placeholders are available inside this config:
 
 ## Where to go next
 
-- **Default trackers:** the shipped configs live [here](https://github.com/Auxilor/StatTrackers/tree/master/eco-core/core-plugin/src/main/resources/stats) and make good starting points.
-- **Community configs:** browse user-made trackers on [lrcdb](https://lrcdb.auxilor.io/).
 - **Triggers and conditions:** [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) covers the full counter system.
+- **Defaults:** the shipped trackers live [here](https://github.com/Auxilor/StatTrackers/tree/master/eco-core/core-plugin/src/main/resources/stats), and the target groups [here](https://github.com/Auxilor/StatTrackers/blob/master/eco-core/core-plugin/src/main/resources/targets.yml).
