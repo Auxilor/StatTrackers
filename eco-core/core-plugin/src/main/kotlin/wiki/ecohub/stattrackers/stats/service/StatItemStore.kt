@@ -14,7 +14,7 @@ class StatItemStore(
 
     /** The stats [item] tracks, in the order their trackers were applied. */
     fun statsToTrack(item: ItemStack?): List<Stat> =
-        item?.let { codec.readStatsToTrack(it.fast().persistentDataContainer) }.orEmpty()
+        item?.let { toTrack(it.fast().persistentDataContainer) }.orEmpty()
 
     /** Makes [item] track [stats]: values of other stats are dropped, new stats start at 0. */
     fun setStatsToTrack(item: ItemStack, stats: Collection<Stat>) {
@@ -40,13 +40,18 @@ class StatItemStore(
     fun incrementIfTracked(item: ItemStack, stat: Stat, amount: Double) {
         val container = item.fast().persistentDataContainer
 
-        if (stat !in codec.readStatsToTrack(container)) {
+        if (stat !in toTrack(container)) {
             return
         }
 
         val tracked = tracked(container)
         val current = tracked.firstOrNull { it.stat == stat }?.value ?: 0.0
         writeTracked(container, tracked.filter { it.stat != stat } + TrackedStat(stat, current + amount))
+    }
+
+    private fun toTrack(container: PersistentDataContainer): List<Stat> {
+        codec.migrateLegacy(container)
+        return codec.readStatsToTrack(container)
     }
 
     private fun tracked(container: PersistentDataContainer): List<TrackedStat> {
