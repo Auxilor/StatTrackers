@@ -10,13 +10,13 @@ class StatTrackingService(
     private val events: EventDispatcher
 ) {
     /**
-     * Adds [count] to [stat] on each distinct item [player] has in the stat's target slots that tracks it,
-     * firing [ItemStatIncreaseEvent] for each.
+     * Adds [count] to [stat] on each distinct item that tracks it and that [player] has in the slot of a
+     * target of the stat the item belongs to, firing [ItemStatIncreaseEvent] for each.
      */
     fun record(player: Player, stat: Stat, count: Double) {
         val items = stat.targets
             .asSequence()
-            .flatMap { it.slotType.getItems(player) }
+            .flatMap { target -> target.slotType.getItems(player).filter { target.matches(it) } }
             .filter { stat in itemStore.statsToTrack(it) }
             .distinct()
             .toList()
