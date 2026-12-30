@@ -1,5 +1,5 @@
 options:
-  resource-id: 623
+  ecohub-id: stattrackers
   bstats-id: 10261
   color: "&d"
   uses-reflective-reload: false
