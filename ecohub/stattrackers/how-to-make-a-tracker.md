@@ -123,10 +123,10 @@ counters:
 Use either `value` or `multiplier`, not both: a counter with both fails to load. Older configs may use `id` instead of `trigger`, which still works.
 
 :::danger Effects are their own system
-Triggers, filters, and conditions are a shared libreforge system used across every eco plugin, documented in full elsewhere.
+Triggers, filters, and conditions are part of the shared effects system used across every eco plugin, documented in full elsewhere.
 
-- [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect)
-- [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain)
+- [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect)
+- [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain)
 :::
 
 ### Tracker item
@@ -172,7 +172,7 @@ targets:
       - "*diamond_pickaxe"
 ```
 
-`slot` takes any libreforge slot type: `mainhand`, `hand`, `hands`, `offhand`, `armor`, `helmet`, `chestplate`, `leggings`, `boots`, `any`, a slot number, or several separated by commas. A target with an invalid slot is skipped.
+`slot` takes any slot type: `mainhand`, `hand`, `hands`, `offhand`, `armor`, `helmet`, `chestplate`, `leggings`, `boots`, `any`, a slot number, or several separated by commas. A target with an invalid slot is skipped.
 
 ## Internal placeholders
 
@@ -195,5 +195,5 @@ These placeholders are available inside this config:
 
 ## Where to go next
 
-- **Triggers and conditions:** [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) covers the full counter system.
+- **Triggers and conditions:** [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect) covers the full counter system.
 - **Defaults:** the shipped trackers live [here](https://github.com/Auxilor/StatTrackers/tree/master/eco-core/core-plugin/src/main/resources/stats), and the target groups [here](https://github.com/Auxilor/StatTrackers/blob/master/eco-core/core-plugin/src/main/resources/targets.yml).
