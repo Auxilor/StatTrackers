@@ -1,5 +1,6 @@
 package wiki.ecohub.stattrackers.stats.integration
 
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.stattrackers.api.stat.StatTracker
 import wiki.ecohub.stattrackers.api.stat.TrackerRecipe
 import wiki.ecohub.stattrackers.core.error.LoadContext
@@ -49,6 +50,7 @@ class StatLoader(
             )
         )
 
+        @LookupKey("stattrackers:<id>")
         CustomItem(StatTrackerKeys.trackerItem(id), { trackerStore().statOf(it) == stat }, stat.trackerItem).register()
 
         val recipe = stat.tracker.recipe
