@@ -10,7 +10,7 @@ StatTrackers adds cosmetic, EULA-friendly upgrades that attach to tools, weapons
 
 - Every tracker is a single config file you can add, edit, or remove on the fly, with full control over what it counts and which items it applies to.
 - Trackers are craftable items, so they drop into crates, shops, and rewards without touching your server economy.
-- Counters are built on the same libreforge triggers, filters, and conditions the rest of your eco plugins use, so a tracker can count almost anything.
+- Counters are built on the same triggers, filters, and conditions the rest of your eco plugins use, so a tracker can count almost anything.
 
 <hr/>
 
