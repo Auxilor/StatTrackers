@@ -30,7 +30,8 @@ interface StatTrackersManager {
     /**
      * Takes the tracker of [stat] off [itemStack], as the tracker menu does. Fires no event.
      *
-     * @return The tracker, carrying the stat's value, or null when [itemStack] does not track a loaded [stat].
+     * @return The tracker, carrying the stat's value, or null when [itemStack] does not track a loaded [stat]
+     * or the tracker is built into the item, as with the `tracker:<id>` item lookup argument.
      */
     fun removeTracker(itemStack: ItemStack, stat: Stat): ItemStack?
 }

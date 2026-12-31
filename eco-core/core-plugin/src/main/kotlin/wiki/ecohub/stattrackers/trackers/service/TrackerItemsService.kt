@@ -47,11 +47,10 @@ class TrackerItemsService(
     }
 
     override fun removeTracker(itemStack: ItemStack, stat: ApiStat): ItemStack? {
-        val tracked = itemStore.statsToTrack(itemStack)
-        val loaded = stats.loaded(stat)?.takeIf { it in tracked } ?: return null
+        val loaded = stats.loaded(stat)?.takeIf { it in itemStore.removableStats(itemStack) } ?: return null
         val tracker = trackerStore.createTracker(loaded, itemStore.statValue(itemStack, loaded))
 
-        itemStore.setStatsToTrack(itemStack, tracked - loaded)
+        itemStore.setStatsToTrack(itemStack, itemStore.statsToTrack(itemStack) - loaded)
         return tracker
     }
 }

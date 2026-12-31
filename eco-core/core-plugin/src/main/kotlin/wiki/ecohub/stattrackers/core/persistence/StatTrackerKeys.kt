@@ -19,6 +19,9 @@ object StatTrackerKeys {
     /** The value inside one tracked stat. */
     val statValue: NamespacedKey = namespacedKeyOf(namespace = NAMESPACE, key = "stat_value")
 
+    /** Marks a stat to track as built into the item, so its tracker cannot be taken off. */
+    val builtIn: NamespacedKey = namespacedKeyOf(namespace = NAMESPACE, key = "stat_built_in")
+
     /** The id of the stat a tracker item is for. */
     val tracker: NamespacedKey = namespacedKeyOf(namespace = NAMESPACE, key = "stat_tracker")
 

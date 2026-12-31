@@ -30,7 +30,7 @@ class TrackerService(
             slot = player.inventory.heldItemSlot,
             type = itemInHand.type,
             stats = stats.toSet(),
-            hiddenStats = stats.drop(shown).toSet(),
+            hiddenStats = stats.toSet() - itemStore.removableStats(itemInHand).take(shown).toSet(),
             shownValues = stats.associateWith { itemStore.statValue(itemInHand, it) }
         )
     }
@@ -41,7 +41,7 @@ class TrackerService(
     /** The tracker shown at [index] of the menu's tracker area, carrying its value; air when there is none. */
     fun shownTracker(player: Player, index: Int): ItemStack {
         val itemInHand = player.inventory.itemInMainHand
-        val stat = itemStore.statsToTrack(itemInHand).getOrNull(index) ?: return ItemStack(Material.AIR)
+        val stat = itemStore.removableStats(itemInHand).getOrNull(index) ?: return ItemStack(Material.AIR)
 
         return trackerStore.createTracker(stat, itemStore.statValue(itemInHand, stat))
     }
@@ -55,7 +55,7 @@ class TrackerService(
         val session = sessions.remove(player.uniqueId)
 
         if (session == null || !session.matches(player)) {
-            val stats = session?.stats.orEmpty()
+            val stats = session?.run { stats - hiddenStats }.orEmpty()
             return TrackerChanges(
                 returned = captive.filter { trackerStore.statOf(it) !in stats },
                 rejected = emptyList()

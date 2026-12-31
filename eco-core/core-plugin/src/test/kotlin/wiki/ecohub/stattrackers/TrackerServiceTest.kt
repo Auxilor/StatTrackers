@@ -72,6 +72,31 @@ class TrackerServiceTest {
     }
 
     @Test
+    fun `built in tracker stays on`() {
+        itemStore.addStatToTrack(sword, kills, removable = false)
+        itemStore.setStatValue(sword, kills, 5.0)
+        val tracker = trackerOf("kills", 9.0)
+        service.open(player, shown = 9)
+
+        val changes = service.close(player, listOf(tracker))
+
+        assertSame(tracker, changes.returned.single())
+        assertEquals(listOf(kills), itemStore.statsToTrack(sword))
+        assertEquals(emptyList<Any>(), itemStore.removableStats(sword))
+        assertEquals(5.0, itemStore.statValue(sword, kills))
+    }
+
+    @Test
+    fun `changed item keeps no tracker`() {
+        itemStore.addStatToTrack(sword, kills, removable = false)
+        val tracker = trackerOf("kills")
+        service.open(player, shown = 9)
+        held = fakeItem()
+
+        assertSame(tracker, service.close(player, listOf(tracker)).returned.single())
+    }
+
+    @Test
     fun `changed item returns new only`() {
         itemStore.setStatsToTrack(sword, listOf(kills))
         service.open(player, shown = 9)
