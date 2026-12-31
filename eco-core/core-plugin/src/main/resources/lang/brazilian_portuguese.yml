@@ -1,0 +1,42 @@
+# Brazilian Portuguese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&d&lStatTrackers&r &8» &r"
+  no-permission: "&cVocê não tem permissão para fazer isso!"
+  not-player: "&cEste comando só pode ser usado por um jogador"
+  invalid-command: "&cSubcomando desconhecido!"
+  reloaded: "Recarregado em %time%ms! %count% rastreadores carregados."
+
+  invalid-stat: "&cNenhuma estatística encontrada com esse nome!"
+  needs-player: "&cVocê precisa informar um jogador"
+  invalid-player: "&cJogador inválido!"
+  needs-stat: "&cVocê precisa informar uma estatística"
+  give-success: "%stat%&r dado para &a%recipient%"
+  item-cannot-have-trackers: "&cVocê precisa estar segurando um item rastreável!"
+  cannot-apply: "&cVocê não pode aplicar %tracker% &cneste item."
+  no-tracked-stats: "&cEsse item não tem estatísticas rastreadas!"
+  stats-list-header: "Estatísticas rastreadas no item de &a%player%&r:"
+  stats-list-entry: "&8 - &r%stat%&r: &a%value%"
+  needs-amount: "&cVocê precisa informar uma quantidade"
+  invalid-amount: "&cQuantidade inválida!"
+  stat-not-tracked: "&cEssa estatística não é rastreada neste item!"
+  set-success: "&a%stat%&r definido como &a%value%&r no item de &a%player%&r"
+  add-success: "&a%amount%&r adicionado a &a%stat%&r no item de &a%player%&r (novo total: &a%new%&r)"
+  subtract-success: "&a%amount%&r subtraído de &a%stat%&r no item de &a%player%&r (novo total: &a%new%&r)"
+
+configs:
+  config:
+    gui:
+      title: "Estatísticas"

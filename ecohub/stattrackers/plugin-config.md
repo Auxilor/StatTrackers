@@ -9,8 +9,21 @@ The global settings for StatTrackers live in `/plugins/StatTrackers/config.yml`.
 
 ```yaml
 gui:
-  rows: 1 # Number of rows in the /stattrackers apply GUI. An item with more trackers than fit keeps the ones not shown.
   title: "Stats" # Title shown at the top of the GUI.
+
+  mask: # The background material
+    items:
+      - black_stained_glass_pane
+    pattern: # 1 for the first item, 2 for the second item, etc
+      - "000000000"
+
+  tracker-area: # The slots the held item's trackers are shown in
+    top-left:
+      row: 1
+      column: 1
+    bottom-right:
+      row: 1
+      column: 9
 
 discover-recipes: true # Whether players auto-unlock tracker recipes in their recipe book.
 display-at-top: false # Show tracker stats at the top of the item's lore instead of the bottom.

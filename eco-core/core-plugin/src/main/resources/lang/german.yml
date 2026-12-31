@@ -1,0 +1,42 @@
+# German text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&d&lStatTrackers&r &8» &r"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  not-player: "&cDieser Befehl kann nur von einem Spieler ausgeführt werden"
+  invalid-command: "&cUnbekannter Unterbefehl!"
+  reloaded: "In %time%ms neu geladen! %count% Tracker geladen."
+
+  invalid-stat: "&cKeine Statistik mit diesem Namen gefunden!"
+  needs-player: "&cDu musst einen Spieler angeben"
+  invalid-player: "&cUngültiger Spieler!"
+  needs-stat: "&cDu musst eine Statistik angeben"
+  give-success: "%stat%&r an &a%recipient%&r gegeben"
+  item-cannot-have-trackers: "&cDu musst ein verfolgbares Item in der Hand halten!"
+  cannot-apply: "&cDu kannst %tracker% &cnicht auf dieses Item anwenden."
+  no-tracked-stats: "&cDieses Item hat keine verfolgten Statistiken!"
+  stats-list-header: "Verfolgte Statistiken auf dem Item von &a%player%&r:"
+  stats-list-entry: "&8 - &r%stat%&r: &a%value%"
+  needs-amount: "&cDu musst eine Menge angeben"
+  invalid-amount: "&cUngültige Menge!"
+  stat-not-tracked: "&cDiese Statistik wird auf diesem Item nicht verfolgt!"
+  set-success: "&a%stat%&r auf dem Item von &a%player%&r auf &a%value%&r gesetzt"
+  add-success: "&a%amount%&r zu &a%stat%&r auf dem Item von &a%player%&r hinzugefügt (neuer Gesamtwert: &a%new%&r)"
+  subtract-success: "&a%amount%&r von &a%stat%&r auf dem Item von &a%player%&r abgezogen (neuer Gesamtwert: &a%new%&r)"
+
+configs:
+  config:
+    gui:
+      title: "Statistiken"
