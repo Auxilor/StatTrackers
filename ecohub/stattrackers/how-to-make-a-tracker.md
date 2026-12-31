@@ -20,7 +20,7 @@ A **stat tracker** is a craftable item that, once dropped onto a tool, weapon, o
 
 ## Naming and IDs
 
-The file name without `.yml` is the tracker's ID. That ID is what you pass to commands. The tracker item is also in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) as `stattrackers:<id>`, e.g. `stattrackers:nether_ores_mined`.
+The file name without `.yml` is the tracker's ID. That ID is what you pass to commands. The tracker item is also in the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system) as `stattrackers:<id>`, e.g. `stattrackers:nether_ores_mined`.
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the tracker will not load.
@@ -125,8 +125,8 @@ Use either `value` or `multiplier`, not both: a counter with both fails to load.
 :::danger Effects are their own system
 Triggers, filters, and conditions are a shared libreforge system used across every eco plugin, documented in full elsewhere.
 
-- [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect)
-- [Configuring an Effect Chain](https://hub.auxilor.io/wiki/libreforge/configuring-a-chain)
+- [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect)
+- [Configuring an Effect Chain](https://ecohub.wiki/wiki/eco/configuring-a-chain)
 :::
 
 ### Tracker item
@@ -156,12 +156,12 @@ tracker:
 ```
 
 :::tip
-We support both shaped and shapeless recipes. See [Recipes](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes) for how to configure them.
+We support both shaped and shapeless recipes. See [Recipes](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes) for how to configure them.
 :::
 
 ### Items that come with a tracker
 
-Add `tracker:<id>` to any item lookup to give the item with that tracker already on it, starting at 0. This works anywhere the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) does, such as the base item of an EcoItems item:
+Add `tracker:<id>` to any item lookup to give the item with that tracker already on it, starting at 0. This works anywhere the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system) does, such as the base item of an EcoItems item:
 
 ```yaml
 item:
@@ -181,7 +181,7 @@ The argument puts the tracker on any item, but the tracker only counts on items 
 
 ### Target groups
 
-`targets.yml`, in the plugin folder, defines the item groups that `applicable-to` uses. Each target has an `id`, a `slot` the tracker counts from, and a list of `items` in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) format.
+`targets.yml`, in the plugin folder, defines the item groups that `applicable-to` uses. Each target has an `id`, a `slot` the tracker counts from, and a list of `items` in the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system) format.
 
 ```yaml
 targets:
@@ -216,5 +216,5 @@ These placeholders are available inside this config:
 
 ## Where to go next
 
-- **Triggers and conditions:** [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) covers the full counter system.
+- **Triggers and conditions:** [Configuring an Effect](https://ecohub.wiki/wiki/eco/configuring-an-effect) covers the full counter system.
 - **Defaults:** the shipped trackers live [here](https://github.com/Auxilor/StatTrackers/tree/master/eco-core/core-plugin/src/main/resources/stats), and the target groups [here](https://github.com/Auxilor/StatTrackers/blob/master/eco-core/core-plugin/src/main/resources/targets.yml).
