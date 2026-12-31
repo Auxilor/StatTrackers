@@ -27,7 +27,7 @@ import wiki.ecohub.rules.counter.Counters
 import wiki.ecohub.ui.display.Display
 
 /**
- * Reads a stat from `stats/`, registers its tracker's custom item and recipe, and binds its counters.
+ * Reads a stat from `stats/`, registers its tracker's custom item, and binds its counters.
  */
 class StatLoader(
     private val plugin: EcoPlugin,
@@ -53,18 +53,6 @@ class StatLoader(
         @LookupKey("stattrackers:<id>")
         CustomItem(StatTrackerKeys.trackerItem(id), { trackerStore().statOf(it) == stat }, stat.trackerItem).register()
 
-        val recipe = stat.tracker.recipe
-        if (stat.tracker.craftable && recipe.ingredients.isNotEmpty()) {
-            Recipes.createAndRegisterRecipe(
-                plugin,
-                id,
-                stat.trackerItem,
-                recipe.ingredients,
-                recipe.permission,
-                recipe.shapeless
-            )
-        }
-
         val accumulator = StatAccumulator(plugin, stat, tracking())
         for (counter in stat.counters) {
             counter.bind(accumulator)
@@ -73,7 +61,26 @@ class StatLoader(
         return stat
     }
 
-    /** Takes back what [load] registered for [stat], before the stats reload. */
+    /**
+     * Registers the recipe of [stat]'s tracker. Called once every stat is loaded, as an ingredient can
+     * need the tracker of any stat.
+     */
+    fun registerRecipe(stat: Stat) {
+        val recipe = stat.tracker.recipe
+
+        if (stat.tracker.craftable && recipe.ingredients.isNotEmpty()) {
+            Recipes.createAndRegisterRecipe(
+                plugin,
+                stat.id,
+                stat.trackerItem,
+                recipe.ingredients,
+                recipe.permission,
+                recipe.shapeless
+            )
+        }
+    }
+
+    /** Takes back what [load] and [registerRecipe] registered for [stat], before the stats reload. */
     fun unload(stat: Stat) {
         for (counter in stat.counters) {
             counter.unbind()

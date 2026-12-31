@@ -79,6 +79,7 @@ class StatTrackersPlugin : EcoPlugin() {
     }
 
     override fun handleReload() {
+        stats.all().forEach(statLoader::registerRecipe)
         menu.rebuild()
 
         if (!report.quiet) {
