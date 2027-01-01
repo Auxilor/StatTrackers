@@ -140,6 +140,14 @@ class ApiTest {
     }
 
     @Test
+    fun `built in tracker stays on`() {
+        itemStore.addStatToTrack(sword, kills, removable = false)
+
+        assertNull(trackers().removeTracker(sword, kills))
+        assertEquals(listOf(kills), itemStore.statsToTrack(sword))
+    }
+
+    @Test
     fun `menu needs a trackable item`() {
         val holding = mockk<Player> {
             every { inventory } returns mockk<PlayerInventory> { every { itemInMainHand } returns fakeItem() }

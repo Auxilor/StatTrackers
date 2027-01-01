@@ -10,6 +10,7 @@ import wiki.ecohub.stattrackers.core.registry.CategoryOptions
 import wiki.ecohub.stattrackers.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.stattrackers.stats.integration.StatDisplaySettings
 import wiki.ecohub.stattrackers.stats.integration.StatLoader
+import wiki.ecohub.stattrackers.stats.integration.TrackerArgParser
 import wiki.ecohub.stattrackers.stats.service.Stat
 import wiki.ecohub.stattrackers.stats.service.StatCatalogueService
 import wiki.ecohub.stattrackers.stats.service.StatItemStore
@@ -31,6 +32,7 @@ import org.bukkit.plugin.ServicePriority
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.item.Items
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.ui.display.DisplayModule
 
@@ -61,6 +63,8 @@ class StatTrackersPlugin : EcoPlugin() {
     override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(statRegistry)
 
     override fun handleEnable() {
+        Items.registerArgParser(TrackerArgParser(stats, itemStore))
+
         server.servicesManager.register(
             StatTrackersApi::class.java,
             StatTrackersServices(
@@ -75,6 +79,7 @@ class StatTrackersPlugin : EcoPlugin() {
     }
 
     override fun handleReload() {
+        stats.all().forEach(statLoader::registerRecipe)
         menu.rebuild()
 
         if (!report.quiet) {

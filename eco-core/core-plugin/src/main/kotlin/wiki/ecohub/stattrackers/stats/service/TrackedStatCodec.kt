@@ -9,10 +9,13 @@ import wiki.ecohub.core.platform.safeNamespacedKeyOf
 class TrackedStatCodec(
     private val stats: StatService
 ) {
-    fun readTracked(container: PersistentDataContainer): List<TrackedStat> =
-        container.get(StatTrackerKeys.trackedStats, PersistentDataType.TAG_CONTAINER_ARRAY)
+    /** The tracked stats, after moving an old single-stat item to the current layout. */
+    fun readTracked(container: PersistentDataContainer): List<TrackedStat> {
+        migrateLegacy(container)
+        return container.get(StatTrackerKeys.trackedStats, PersistentDataType.TAG_CONTAINER_ARRAY)
             ?.mapNotNull { it?.let(::toTrackedStat) }
             .orEmpty()
+    }
 
     fun writeTracked(container: PersistentDataContainer, tracked: Collection<TrackedStat>) {
         container.set(
@@ -22,16 +25,35 @@ class TrackedStatCodec(
         )
     }
 
-    fun readStatsToTrack(container: PersistentDataContainer): List<Stat> =
-        container.get(StatTrackerKeys.statsToTrack, PersistentDataType.TAG_CONTAINER_ARRAY)
-            ?.mapNotNull { stats.find(it?.get(StatTrackerKeys.statId, PersistentDataType.STRING)) }
-            .orEmpty()
+    /** The stats to track, after moving an old single-stat item to the current layout. */
+    fun readStatsToTrack(container: PersistentDataContainer): List<Stat> {
+        migrateLegacy(container)
+        return statsToTrackTags(container).mapNotNull(::statOf)
+    }
 
-    fun writeStatsToTrack(container: PersistentDataContainer, statsToTrack: Collection<Stat>) {
+    /** The stats to track whose trackers are built into the item. */
+    fun readBuiltIn(container: PersistentDataContainer): Set<Stat> =
+        statsToTrackTags(container)
+            .filter { it.has(StatTrackerKeys.builtIn, PersistentDataType.BYTE) }
+            .mapNotNull(::statOf)
+            .toSet()
+
+    /** Writes [statsToTrack], marking those in [builtIn] as built into the item. */
+    fun writeStatsToTrack(
+        container: PersistentDataContainer,
+        statsToTrack: Collection<Stat>,
+        builtIn: Set<Stat>
+    ) {
         container.set(
             StatTrackerKeys.statsToTrack,
             PersistentDataType.TAG_CONTAINER_ARRAY,
-            statsToTrack.map { toTag(container, it.id, null) }.toTypedArray()
+            statsToTrack.map { stat ->
+                toTag(container, stat.id, null).apply {
+                    if (stat in builtIn) {
+                        set(StatTrackerKeys.builtIn, PersistentDataType.BYTE, 1)
+                    }
+                }
+            }.toTypedArray()
         )
     }
 
@@ -52,11 +74,19 @@ class TrackedStatCodec(
         container.remove(key)
 
         writeTracked(container, listOf(TrackedStat(stat, value)))
-        writeStatsToTrack(container, listOf(stat))
+        writeStatsToTrack(container, listOf(stat), builtIn = emptySet())
     }
 
+    private fun statsToTrackTags(container: PersistentDataContainer): List<PersistentDataContainer> =
+        container.get(StatTrackerKeys.statsToTrack, PersistentDataType.TAG_CONTAINER_ARRAY)
+            ?.filterNotNull()
+            .orEmpty()
+
+    private fun statOf(tag: PersistentDataContainer): Stat? =
+        stats.find(tag.get(StatTrackerKeys.statId, PersistentDataType.STRING))
+
     private fun toTrackedStat(tag: PersistentDataContainer): TrackedStat? {
-        val stat = stats.find(tag.get(StatTrackerKeys.statId, PersistentDataType.STRING))
+        val stat = statOf(tag)
         val value = tag.get(StatTrackerKeys.statValue, PersistentDataType.DOUBLE)
         return if (stat != null && value != null) TrackedStat(stat, value) else null
     }

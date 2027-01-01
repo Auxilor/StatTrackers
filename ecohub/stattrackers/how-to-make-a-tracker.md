@@ -20,7 +20,7 @@ A **stat tracker** is a craftable item that, once dropped onto a tool, weapon, o
 
 ## Naming and IDs
 
-The file name without `.yml` is the tracker's ID. That ID is what you pass to commands. The tracker item is also in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) as `stattrackers:<id>`, e.g. `stattrackers:nether_ores_mined`.
+The file name without `.yml` is the tracker's ID. That ID is what you pass to commands. The tracker item is also in the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system) as `stattrackers:<id>`, e.g. `stattrackers:nether_ores_mined`.
 
 :::warning ID rules
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the tracker will not load.
@@ -156,12 +156,32 @@ tracker:
 ```
 
 :::tip
-We support both shaped and shapeless recipes. See [Recipes](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes) for how to configure them.
+We support both shaped and shapeless recipes. See [Recipes](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes) for how to configure them.
+:::
+
+### Items that come with a tracker
+
+Add `tracker:<id>` to any item lookup to give the item with that tracker already on it, starting at 0. This works anywhere the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system) does, such as the base item of an EcoItems item:
+
+```yaml
+item:
+  item: diamond_sword tracker:mobs_killed tracker:damage_dealt:removable # Add one argument for each tracker.
+```
+
+| Argument | What it does |
+| --- | --- |
+| `tracker:<id>` | Builds the tracker into the item. It counts and shows in the lore, but it is not in the `/stattrackers` menu and players cannot take it off. |
+| `tracker:<id>:removable` | Puts a normal tracker on the item. Players can take it off in `/stattrackers` and keep it. |
+
+In a recipe or a condition, an item only matches when it has every tracker listed, whether it came with the item or a player put it on.
+
+:::info
+The argument puts the tracker on any item, but the tracker only counts on items in its `applicable-to` groups. Items from other plugins need their own entry in `targets.yml`, e.g. `ecoitems:my_sword`, or a base item written with `*`, e.g. `*diamond_sword`.
 :::
 
 ### Target groups
 
-`targets.yml`, in the plugin folder, defines the item groups that `applicable-to` uses. Each target has an `id`, a `slot` the tracker counts from, and a list of `items` in the [Item Lookup System](https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system) format.
+`targets.yml`, in the plugin folder, defines the item groups that `applicable-to` uses. Each target has an `id`, a `slot` the tracker counts from, and a list of `items` in the [Item Lookup System](https://ecohub.wiki/wiki/eco/the-item-lookup-system-the-item-lookup-system) format.
 
 ```yaml
 targets:
@@ -188,6 +208,7 @@ These placeholders are available inside this config:
 - **The count never goes up?** Check your `filters` and `conditions` aren't excluding the action, e.g. the wrong block or world.
 - **Can't craft the tracker?** Confirm `craftable: true` and that the player has the `recipe-permission`, if you set one.
 - **Tracker shows as a plain compass?** The `tracker.item` could not be found, so a compass is used and the console logs a warning naming the stat. Check the item against the Item Lookup System.
+- **An item with `tracker:<id>` has no tracker?** Check the ID, as an unknown one is ignored. If you just made the tracker, run `/stattrackers reload`, then reload the plugin the item is from.
 - **A target group does nothing?** Its `slot` in `targets.yml` is not valid, so the group is skipped and the console logs a warning listing the valid slots.
 :::
 
